@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VICI CRYPT | Secure Access</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-layout">
+
+        <section class="auth-brand">
+            <div class="brand-logo">
+                <div class="logo-icon">V</div>
+                <span>VICI <strong>CRYPT</strong></span>
+            </div>
+
+            <div class="brand-content">
+                <span class="eyebrow">PRIVATE. ENCRYPTED. YOURS.</span>
+
+                <h1>Your conversations.<br>
+                    Your <span>privacy.</span>
+                </h1>
+
+                <p>
+                    A private communication space designed around
+                    client-side encryption and control over your messages.
+                </p>
+
+                <div class="security-points">
+                    <div>
+                        <span class="security-icon">✓</span>
+                        Client-side message encryption
+                    </div>
+                    <div>
+                        <span class="security-icon">✓</span>
+                        Private room access
+                    </div>
+                    <div>
+                        <span class="security-icon">✓</span>
+                        Manual message decryption
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                VICI CRYPT · PRIVATE COMMUNICATION
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+
+                <div class="mobile-brand">
+                    <div class="logo-icon">V</div>
+                    <span>VICI <strong>CRYPT</strong></span>
+                </div>
+
+                <div class="auth-heading">
+                    <span class="eyebrow">WELCOME</span>
+                    <h2 id="form-title">Welcome back</h2>
+                    <p id="form-subtitle">
+                        Sign in to access your private space.
+                    </p>
+                </div>
+
+                <div class="auth-tabs">
+                    <button type="button" id="login-tab"
+                            class="auth-tab active">
+                        Sign in
+                    </button>
+
+                    <button type="button" id="signup-tab"
+                            class="auth-tab">
+                        Create account
+                    </button>
+                </div>
+
+                <form id="auth-form">
+
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            minlength="6"
+                            required
+                        >
+
+                        <button type="button" id="toggle-password"
+                                class="password-toggle">
+                            Show
+                        </button>
+                    </div>
+
+                    <button type="submit" id="submit-button"
+                            class="primary-button full-button">
+                        Sign in securely
+                    </button>
+
+                </form>
+
+                <div id="auth-message" class="status-message"
+                     role="status" aria-live="polite"></div>
+
+                <div class="auth-bottom">
+                    <span class="status-dot"></span>
+                    Supabase authentication enabled
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/static/config.js"></script>
+    <script src="/static/login.js"></script>
+
+</body>
+</html>
