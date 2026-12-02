@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VICI CRYPT | Private Chat</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="chat-page">
+
+    <div class="app-shell">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand-logo">
+                <div class="logo-icon">V</div>
+                <span>VICI <strong>CRYPT</strong></span>
+            </div>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <button class="sidebar-link active" id="home-button">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </button>
+
+            <div class="sidebar-label room-label">ROOM</div>
+
+            <div class="sidebar-room-card">
+                <div class="room-avatar">#</div>
+                <div>
+                    <strong id="sidebar-room-name">No active room</strong>
+                    <small id="sidebar-room-status">Not connected</small>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-security">
+                    <span class="status-dot"></span>
+                    <div>
+                        <strong>Encryption active</strong>
+                        <small>Client-side AES-GCM</small>
+                    </div>
+                </div>
+
+                <div class="user-profile">
+                    <div class="profile-avatar">U</div>
+                    <div class="profile-details">
+                        <strong id="user-email">Loading...</strong>
+                        <small>Authenticated user</small>
+                    </div>
+                </div>
+
+                <button id="logout-button" class="sidebar-logout">
+                    <span>↪</span> Sign out
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <span class="eyebrow">PRIVATE COMMUNICATION</span>
+                    <h1 id="page-heading">Your workspace</h1>
+                </div>
+
+                <div class="topbar-status">
+                    <span class="status-dot"></span>
+                    Secure connection
+                </div>
+            </header>
+
+            <!-- ROOM LOBBY -->
+            <section id="room-lobby" class="lobby-section">
+
+                <div class="welcome-banner">
+                    <div>
+                        <span class="eyebrow">WELCOME TO VICI CRYPT</span>
+                        <h2>Connect privately.</h2>
+                        <p>
+                            Create a private room or join an existing
+                            room using its unique access code.
+                        </p>
+                    </div>
+                    <div class="welcome-symbol">⌘</div>
+                </div>
+
+                <div class="room-actions-grid">
+
+                    <div class="action-card">
+                        <div class="action-icon blue-icon">＋</div>
+
+                        <h3>Create a room</h3>
+                        <p>
+                            Start a new private room and generate
+                            a unique room access code.
+                        </p>
+
+                        <form id="create-form">
+                            <label for="username">Your username</label>
+                            <input
+                                type="text"
+                                id="username"
+                                placeholder="Enter a username"
+                                maxlength="40"
+                                required
+                            >
+
+                            <button type="submit" id="create-button"
+                                    class="primary-button full-button">
+                                Create private room
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="action-icon purple-icon">↗</div>
+
+                        <h3>Join a room</h3>
+                        <p>
+                            Already have a room code?
+                            Enter it below to connect.
+                        </p>
+
+                        <form id="join-form">
+                            <label for="join-username">Your username</label>
+                            <input
+                                type="text"
+                                id="join-username"
+                                placeholder="Enter a username"
+                                maxlength="40"
+                                required
+                            >
+
+                            <label for="room-code">Room access code</label>
+                            <input
+                                type="text"
+                                id="room-code"
+                                placeholder="Paste your room code"
+                                autocomplete="off"
+                                required
+                            >
+
+                            <button type="submit" id="join-button"
+                                    class="secondary-button full-button">
+                                Join private room
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+
+                <div id="room-message" class="status-message"
+                     role="status" aria-live="polite"></div>
+
+            </section>
+
+            <!-- ACTIVE CHAT -->
+            <section id="chat-section" class="chat-workspace hidden">
+
+                <div class="chat-main-panel">
+
+                    <div class="chat-header">
+                        <div class="chat-room-avatar">#</div>
+
+                        <div class="chat-title">
+                            <h2 id="room-title">Private Room</h2>
+                            <p>
+                                <span class="status-dot"></span>
+                                End-to-end encrypted payloads
+                            </p>
+                        </div>
+
+                        <div class="chat-header-actions">
+                            <button id="leave-button"
+                                    class="outline-button">
+                                Leave room
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="room-code-panel" class="room-code-panel hidden">
+                        <div>
+                            <small>YOUR NEW ROOM ACCESS CODE</small>
+                            <strong id="room-code-display"></strong>
+                        </div>
+
+                        <button id="copy-room-code"
+                                class="copy-button">
+                            Copy code
+                        </button>
+                    </div>
+
+                    <div class="messages-heading">
+                        <span>ENCRYPTED MESSAGES</span>
+                        <span class="encryption-label">
+                            <span class="status-dot"></span>
+                            AES-GCM
+                        </span>
+                    </div>
+
+                    <div id="messages" class="messages-container">
+                        <div class="empty-messages">
+                            <div class="empty-icon">◇</div>
+                            <h3>No messages yet</h3>
+                            <p>Your encrypted messages will appear here.</p>
+                        </div>
+                    </div>
+
+                    <form id="message-form" class="message-composer">
+                        <textarea
+                            id="message-input"
+                            placeholder="Type a message to encrypt..."
+                            rows="2"
+                            maxlength="10000"
+                            required
+                        ></textarea>
+
+                        <button type="submit" id="send-button"
+                                class="send-button">
+                            Send <span>➤</span>
+                        </button>
+                    </form>
+
+                    <div class="composer-note">
+                        Your message is encrypted in your browser before
+                        being stored.
+                    </div>
+
+                </div>
+
+                <!-- RIGHT PANEL -->
+                <aside class="details-panel">
+
+                    <div class="details-heading">
+                        <h3>Room details</h3>
+                        <span class="details-icon">◈</span>
+                    </div>
+
+                    <div class="detail-card">
+                        <span class="detail-label">ROOM STATUS</span>
+                        <div class="detail-value">
+                            <span class="status-dot"></span>
+                            Active
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <span class="detail-label">PARTICIPANTS</span>
+                        <h2 id="participant-count">0</h2>
+                        <div id="participants" class="participants-list">
+                        </div>
+                    </div>
+
+                    <div class="privacy-card">
+                        <div class="privacy-icon">◇</div>
+                        <strong>Privacy controls</strong>
+                        <p>
+                            Messages remain encrypted in the database.
+                            Decryption happens only when you request it.
+                        </p>
+                    </div>
+
+                    <!-- MANUAL DECRYPTION -->
+                    <div class="decrypt-card">
+                        <h3>Manual decryption</h3>
+                        <p>
+                            Paste an encrypted JSON payload below
+                            to decrypt it.
+                        </p>
+
+                        <textarea
+                            id="decrypt-input"
+                            rows="5"
+                            placeholder='{"iv":[...],"ciphertext":[...]}'
+                        ></textarea>
+
+                        <button id="decrypt-button"
+                                class="secondary-button full-button">
+                            Decrypt message
+                        </button>
+
+                        <div id="decrypt-output"
+                             class="decrypt-output">
+                            Decrypted text will appear here.
+                        </div>
+                    </div>
+
+                </aside>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/static/config.js"></script>
+    <script src="/static/chat.js"></script>
+
+</body>
+</html>
