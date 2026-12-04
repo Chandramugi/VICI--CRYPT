@@ -214,20 +214,67 @@
                         </div>
                     </div>
 
-                    <form id="message-form" class="message-composer">
-                        <textarea
-                            id="message-input"
-                            placeholder="Type a message to encrypt..."
-                            rows="2"
-                            maxlength="10000"
-                            required
-                        ></textarea>
+                    <div class="composer-wrapper">
 
-                        <button type="submit" id="send-button"
-                                class="send-button">
-                            Send <span>➤</span>
-                        </button>
-                    </form>
+                        <div id="selection-bar" class="selection-bar hidden">
+                            <div class="selection-info">
+                                <span class="selection-dot"></span>
+                                <span id="selection-label">Message selected</span>
+                            </div>
+                            <div class="selection-actions">
+                                <button type="button" id="selected-reply-button" class="selection-action-btn">
+                                    ↩ Reply
+                                </button>
+                                <button type="button" id="selected-react-button" class="selection-action-btn">
+                                    ☺ React
+                                </button>
+                                <button type="button" id="selected-copy-button" class="selection-action-btn">
+                                    Copy
+                                </button>
+                                <button type="button" id="clear-selection-button" class="selection-close-btn" aria-label="Clear selection">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="reply-preview" class="reply-preview hidden">
+                            <div class="reply-preview-content">
+                                <strong id="reply-preview-sender">Replying to message</strong>
+                                <span id="reply-preview-snippet"></span>
+                            </div>
+                            <button type="button" id="cancel-reply-button" class="reply-cancel-btn" aria-label="Cancel reply">
+                                ✕
+                            </button>
+                        </div>
+
+                        <div id="emoji-picker" class="emoji-picker hidden" role="dialog" aria-label="Emoji picker">
+                            <div id="emoji-tabs" class="emoji-tabs"></div>
+                            <div id="emoji-grid" class="emoji-grid"></div>
+                        </div>
+
+                        <form id="message-form" class="message-composer">
+                            <button type="button" id="emoji-toggle-button"
+                                    class="emoji-toggle-button"
+                                    aria-label="Insert emoji"
+                                    title="Insert emoji">
+                                😊
+                            </button>
+
+                            <textarea
+                                id="message-input"
+                                placeholder="Type a message or emoji to encrypt..."
+                                rows="2"
+                                maxlength="10000"
+                                required
+                            ></textarea>
+
+                            <button type="submit" id="send-button"
+                                    class="send-button">
+                                Send <span>➤</span>
+                            </button>
+                        </form>
+
+                    </div>
 
                     <div class="composer-note">
                         Your message is encrypted in your browser before
