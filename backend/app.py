@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory, redirect
 
 PROJECT_DIR = Path(__file__).resolve().parent
-FRONTEND_DIR = PROJECT_DIR / "public"
+FRONTEND_DIR = PROJECT_DIR / "web"
 ENV_FILE = PROJECT_DIR / ".env"
 
 load_dotenv(ENV_FILE)
