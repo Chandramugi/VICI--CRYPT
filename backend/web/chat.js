@@ -17,6 +17,9 @@ let displayedMessageIds = new Set();
 let processedReactionIds = new Set();
 let messageStore = new Map();
 let reactionEventsByTarget = new Map();
+let participantNames = new Map();
+let decryptedMessages = new Map();
+let payloadToMessageId = new Map();
 
 let selectedMessageId = null;
 let replyingTo = null;
@@ -239,9 +242,66 @@ function safeParseJson(value) {
 }
 
 function getSenderLabel(senderId) {
-    return currentUser && senderId === currentUser.id
-        ? "You"
-        : "Room participant";
+    if (currentUser && senderId === currentUser.id) {
+        return currentUsername ? `${currentUsername} (You)` : "You";
+    }
+
+    return participantNames.get(senderId) || "Room participant";
+}
+
+function getOpenedStorageKey() {
+    if (!currentUser || !currentRoomId) return null;
+    return `vici_opened_${currentUser.id}_${currentRoomId}`;
+}
+
+function loadDecryptedHistory() {
+    decryptedMessages.clear();
+    const key = getOpenedStorageKey();
+    if (!key) return;
+
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === "object") {
+            for (const [msgId, plaintext] of Object.entries(saved)) {
+                if (typeof plaintext === "string") {
+                    decryptedMessages.set(msgId, plaintext);
+                }
+            }
+        }
+    } catch (error) {
+        console.error("Load decrypted history error:", error);
+    }
+}
+
+function saveDecryptedHistory() {
+    const key = getOpenedStorageKey();
+    if (!key) return;
+
+    try {
+        const obj = Object.fromEntries(decryptedMessages.entries());
+        localStorage.setItem(key, JSON.stringify(obj));
+    } catch (error) {
+        console.error("Save decrypted history error:", error);
+    }
+}
+
+function clearUserDecryptedStorage() {
+    if (!currentUser) return;
+    const prefix = `vici_opened_${currentUser.id}_`;
+
+    try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix)) {
+                localStorage.removeItem(k);
+            }
+        }
+    } catch (error) {
+        console.error("Clear decrypted storage error:", error);
+    }
 }
 
 function formatMessageTime(timestamp) {
@@ -412,6 +472,9 @@ async function enterRoom(roomId, roomCode, roomKey, username, created) {
     processedReactionIds.clear();
     messageStore.clear();
     reactionEventsByTarget.clear();
+    participantNames.clear();
+    payloadToMessageId.clear();
+    loadDecryptedHistory();
     clearSelection();
     clearReply();
     closeEmojiPicker();
@@ -432,8 +495,8 @@ async function enterRoom(roomId, roomCode, roomKey, username, created) {
         $("room-code-panel").classList.add("hidden");
     }
 
-    await loadMessages();
     await loadParticipants();
+    await loadMessages();
 
     if (messagePolling) clearInterval(messagePolling);
     if (participantPolling) clearInterval(participantPolling);
@@ -840,6 +903,61 @@ function openReactionPicker(messageId, anchorWrapper) {
     openReactionPickerEl = picker;
 }
 
+function refreshMessageSenderLabels() {
+    for (const entry of messageStore.values()) {
+        const updatedLabel = getSenderLabel(entry.row.sender_id);
+        entry.senderLabel = updatedLabel;
+        if (entry.senderEl) {
+            entry.senderEl.textContent = updatedLabel;
+        }
+    }
+
+    for (const entry of messageStore.values()) {
+        if (!entry.replyToId || !entry.quoteTitleEl) continue;
+        const parentEntry = messageStore.get(entry.replyToId);
+        if (parentEntry) {
+            entry.quoteTitleEl.textContent =
+                `↩ ${parentEntry.senderLabel} · ${parentEntry.timeLabel}`;
+        }
+    }
+
+    if (selectedMessageId && messageStore.has(selectedMessageId)) {
+        const selected = messageStore.get(selectedMessageId);
+        $("selection-label").textContent =
+            `Selected: ${selected.senderLabel} · ${selected.timeLabel}`;
+    }
+}
+
+function markMessageAsOpened(messageId, plaintext, persist = true) {
+    if (!messageId) return;
+
+    decryptedMessages.set(messageId, plaintext);
+    if (persist) {
+        saveDecryptedHistory();
+    }
+
+    const entry = messageStore.get(messageId);
+    if (!entry) return;
+
+    if (entry.statusBadgeEl) {
+        entry.statusBadgeEl.textContent = "✓ Opened";
+        entry.statusBadgeEl.classList.remove("unread");
+        entry.statusBadgeEl.classList.add("opened");
+    }
+
+    if (entry.decryptedBodyEl && entry.decryptedBoxEl) {
+        entry.decryptedBodyEl.textContent = plaintext;
+        entry.decryptedBoxEl.classList.remove("hidden");
+    }
+
+    for (const otherEntry of messageStore.values()) {
+        if (otherEntry.replyToId === messageId && otherEntry.quoteBodyEl) {
+            otherEntry.quoteBodyEl.textContent =
+                plaintext.length > 60 ? `${plaintext.slice(0, 60)}...` : plaintext;
+        }
+    }
+}
+
 function renderEncryptedMessage(row, parsedEnvelope = null) {
     const container = $("messages");
     const isOwnMessage = row.sender_id === currentUser.id;
@@ -857,13 +975,23 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
     const sender = document.createElement("span");
     sender.textContent = senderLabel;
 
+    const metaRight = document.createElement("div");
+    metaRight.className = "message-meta-right";
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "read-status-badge unread";
+    statusBadge.textContent = "Unread";
+
     const time = document.createElement("span");
     time.textContent = timeLabel;
 
-    header.append(sender, time);
+    metaRight.append(statusBadge, time);
+    header.append(sender, metaRight);
 
     // Optional WhatsApp-style reply quote
     let quoteEl = null;
+    let quoteTitle = null;
+    let quoteBody = null;
     const replyToId = parsedEnvelope && parsedEnvelope.reply_to;
 
     if (replyToId) {
@@ -873,15 +1001,22 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
         quoteEl.className = "reply-quote";
         quoteEl.title = "Jump to replied message";
 
-        const quoteTitle = document.createElement("strong");
+        quoteTitle = document.createElement("strong");
         quoteTitle.textContent = parentEntry
             ? `↩ ${parentEntry.senderLabel} · ${parentEntry.timeLabel}`
             : "↩ Replied message";
 
-        const quoteBody = document.createElement("span");
-        quoteBody.textContent = parentEntry
-            ? formatCipherPreview(parentEntry.payloadText)
-            : `Message ${String(replyToId).slice(0, 8)}...`;
+        quoteBody = document.createElement("span");
+        const parentPlaintext = decryptedMessages.get(replyToId);
+        if (parentPlaintext) {
+            quoteBody.textContent = parentPlaintext.length > 60
+                ? `${parentPlaintext.slice(0, 60)}...`
+                : parentPlaintext;
+        } else {
+            quoteBody.textContent = parentEntry
+                ? formatCipherPreview(parentEntry.payloadText)
+                : `Message ${String(replyToId).slice(0, 8)}...`;
+        }
 
         quoteEl.append(quoteTitle, quoteBody);
 
@@ -935,6 +1070,19 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
     }
 
     payload.textContent = payloadText;
+    payloadToMessageId.set(payloadText, row.id);
+
+    const decryptedBox = document.createElement("div");
+    decryptedBox.className = "decrypted-inline hidden";
+
+    const decryptedLabel = document.createElement("div");
+    decryptedLabel.className = "decrypted-inline-label";
+    decryptedLabel.textContent = "✓ OPENED · DECRYPTED MESSAGE";
+
+    const decryptedBody = document.createElement("div");
+    decryptedBody.className = "decrypted-inline-text";
+
+    decryptedBox.append(decryptedLabel, decryptedBody);
 
     replyButton.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -986,9 +1134,22 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
     });
 
     if (quoteEl) {
-        wrapper.append(header, quoteEl, payloadHeader, payload, reactionsEl);
+        wrapper.append(
+            header,
+            quoteEl,
+            payloadHeader,
+            payload,
+            decryptedBox,
+            reactionsEl
+        );
     } else {
-        wrapper.append(header, payloadHeader, payload, reactionsEl);
+        wrapper.append(
+            header,
+            payloadHeader,
+            payload,
+            decryptedBox,
+            reactionsEl
+        );
     }
 
     container.appendChild(wrapper);
@@ -998,9 +1159,20 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
         senderLabel,
         timeLabel,
         payloadText,
+        replyToId,
         element: wrapper,
+        senderEl: sender,
+        statusBadgeEl: statusBadge,
+        decryptedBoxEl: decryptedBox,
+        decryptedBodyEl: decryptedBody,
+        quoteTitleEl: quoteTitle,
+        quoteBodyEl: quoteBody,
         reactionsEl
     });
+
+    if (decryptedMessages.has(row.id)) {
+        markMessageAsOpened(row.id, decryptedMessages.get(row.id), false);
+    }
 
     renderMessageReactions(row.id);
 }
@@ -1037,6 +1209,10 @@ async function loadParticipants() {
                 username = "Encrypted username";
             }
 
+            if (member.user_id && username !== "Encrypted username") {
+                participantNames.set(member.user_id, username);
+            }
+
             const item = document.createElement("div");
             item.className = "participant-item";
 
@@ -1059,6 +1235,8 @@ async function loadParticipants() {
             item.append(avatar, details);
             list.appendChild(item);
         }
+
+        refreshMessageSenderLabels();
 
     } catch (error) {
         console.error("Participants error:", error);
@@ -1089,6 +1267,20 @@ $("decrypt-button").addEventListener("click", async () => {
         output.textContent = plaintext;
         output.classList.add("decrypted");
 
+        try {
+            const parsed = parsePayload(input);
+            const canonicalKey = JSON.stringify({
+                iv: parsed.iv,
+                ciphertext: parsed.ciphertext
+            });
+            const matchedId = payloadToMessageId.get(canonicalKey);
+            if (matchedId) {
+                markMessageAsOpened(matchedId, plaintext);
+            }
+        } catch {
+            // Ignore payload matching errors when decryption succeeded
+        }
+
     } catch (error) {
         console.error("Manual decryption error:", error);
 
@@ -1097,6 +1289,13 @@ $("decrypt-button").addEventListener("click", async () => {
 
         output.classList.remove("decrypted");
     }
+});
+
+$("clear-decrypt-button").addEventListener("click", () => {
+    $("decrypt-input").value = "";
+    $("decrypt-output").textContent = "Decrypted text will appear here.";
+    $("decrypt-output").classList.remove("decrypted");
+    $("decrypt-input").focus();
 });
 
 // =====================================================
@@ -1139,10 +1338,16 @@ function leaveRoom() {
     processedReactionIds.clear();
     messageStore.clear();
     reactionEventsByTarget.clear();
+    participantNames.clear();
+    decryptedMessages.clear();
+    payloadToMessageId.clear();
     clearSelection();
     clearReply();
     closeEmojiPicker();
     closeReactionPicker();
+    $("decrypt-input").value = "";
+    $("decrypt-output").textContent = "Decrypted text will appear here.";
+    $("decrypt-output").classList.remove("decrypted");
 
     $("messages").replaceChildren();
     $("participants").replaceChildren();
@@ -1174,6 +1379,7 @@ $("logout-button").addEventListener("click", async () => {
     if (participantPolling) clearInterval(participantPolling);
 
     try {
+        clearUserDecryptedStorage();
         const { error } = await supabaseClient.auth.signOut();
 
         if (error) throw error;

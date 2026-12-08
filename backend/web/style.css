@@ -1679,3 +1679,76 @@ textarea:focus {
         align-items: flex-start;
     }
 }
+
+/* =====================================================
+   READ/OPENED STATUS, INLINE DECRYPT & CLEAR BUTTON
+===================================================== */
+
+.message-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.read-status-badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.read-status-badge.unread {
+    border: 1px solid rgba(255, 190, 92, 0.35);
+    background: rgba(255, 190, 92, 0.12);
+    color: #FFD082;
+}
+
+.read-status-badge.opened {
+    border: 1px solid rgba(57, 214, 160, 0.35);
+    background: rgba(57, 214, 160, 0.12);
+    color: #39D6A0;
+}
+
+.decrypted-inline {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(57, 214, 160, 0.28);
+    border-radius: 9px;
+    background: rgba(11, 23, 43, 0.85);
+}
+
+.decrypted-inline-label {
+    margin-bottom: 4px;
+    color: #39D6A0;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.decrypted-inline-text {
+    color: #E7FFF6;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.decrypt-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.decrypt-actions .secondary-button {
+    flex: 1;
+    width: auto;
+    font-size: 11px;
+    padding: 11px;
+}
+
+.decrypt-actions .outline-button {
+    padding: 11px 14px;
+    font-size: 11px;
+    white-space: nowrap;
+}

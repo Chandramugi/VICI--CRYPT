@@ -329,10 +329,19 @@
                             placeholder='{"iv":[...],"ciphertext":[...]}'
                         ></textarea>
 
-                        <button id="decrypt-button"
-                                class="secondary-button full-button">
-                            Decrypt message
-                        </button>
+                        <div class="decrypt-actions">
+                            <button id="decrypt-button"
+                                    type="button"
+                                    class="secondary-button">
+                                Decrypt message
+                            </button>
+
+                            <button id="clear-decrypt-button"
+                                    type="button"
+                                    class="outline-button">
+                                Clear
+                            </button>
+                        </div>
 
                         <div id="decrypt-output"
                              class="decrypt-output">
