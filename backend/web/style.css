@@ -1712,21 +1712,47 @@ textarea:focus {
 
 .decrypted-inline {
     margin-top: 10px;
-    padding: 10px 12px;
+    padding: 8px 11px;
     border: 1px solid rgba(57, 214, 160, 0.28);
     border-radius: 9px;
     background: rgba(11, 23, 43, 0.85);
 }
 
+.decrypted-inline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 .decrypted-inline-label {
-    margin-bottom: 4px;
     color: #39D6A0;
-    font-size: 8px;
+    font-size: 9px;
     font-weight: 800;
     letter-spacing: 1.1px;
 }
 
+.toggle-decrypted-btn {
+    padding: 4px 10px;
+    border: 1px solid rgba(57, 214, 160, 0.4);
+    border-radius: 7px;
+    background: rgba(57, 214, 160, 0.12);
+    color: #39D6A0;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.toggle-decrypted-btn:hover {
+    background: rgba(57, 214, 160, 0.24);
+    color: #E7FFF6;
+}
+
 .decrypted-inline-text {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(57, 214, 160, 0.16);
     color: #E7FFF6;
     font-size: 12px;
     line-height: 1.55;

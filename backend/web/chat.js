@@ -947,14 +947,11 @@ function markMessageAsOpened(messageId, plaintext, persist = true) {
 
     if (entry.decryptedBodyEl && entry.decryptedBoxEl) {
         entry.decryptedBodyEl.textContent = plaintext;
-        entry.decryptedBoxEl.classList.remove("hidden");
-    }
-
-    for (const otherEntry of messageStore.values()) {
-        if (otherEntry.replyToId === messageId && otherEntry.quoteBodyEl) {
-            otherEntry.quoteBodyEl.textContent =
-                plaintext.length > 60 ? `${plaintext.slice(0, 60)}...` : plaintext;
+        entry.decryptedBodyEl.classList.add("hidden");
+        if (entry.toggleDecryptedBtnEl) {
+            entry.toggleDecryptedBtnEl.textContent = "Show message";
         }
+        entry.decryptedBoxEl.classList.remove("hidden");
     }
 }
 
@@ -1007,16 +1004,9 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
             : "↩ Replied message";
 
         quoteBody = document.createElement("span");
-        const parentPlaintext = decryptedMessages.get(replyToId);
-        if (parentPlaintext) {
-            quoteBody.textContent = parentPlaintext.length > 60
-                ? `${parentPlaintext.slice(0, 60)}...`
-                : parentPlaintext;
-        } else {
-            quoteBody.textContent = parentEntry
-                ? formatCipherPreview(parentEntry.payloadText)
-                : `Message ${String(replyToId).slice(0, 8)}...`;
-        }
+        quoteBody.textContent = parentEntry
+            ? formatCipherPreview(parentEntry.payloadText)
+            : `Message ${String(replyToId).slice(0, 8)}...`;
 
         quoteEl.append(quoteTitle, quoteBody);
 
@@ -1075,14 +1065,31 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
     const decryptedBox = document.createElement("div");
     decryptedBox.className = "decrypted-inline hidden";
 
+    const decryptedHeader = document.createElement("div");
+    decryptedHeader.className = "decrypted-inline-header";
+
     const decryptedLabel = document.createElement("div");
     decryptedLabel.className = "decrypted-inline-label";
-    decryptedLabel.textContent = "✓ OPENED · DECRYPTED MESSAGE";
+    decryptedLabel.textContent = "✓ OPENED";
+
+    const toggleDecryptedBtn = document.createElement("button");
+    toggleDecryptedBtn.type = "button";
+    toggleDecryptedBtn.className = "toggle-decrypted-btn";
+    toggleDecryptedBtn.textContent = "Show message";
 
     const decryptedBody = document.createElement("div");
-    decryptedBody.className = "decrypted-inline-text";
+    decryptedBody.className = "decrypted-inline-text hidden";
 
-    decryptedBox.append(decryptedLabel, decryptedBody);
+    toggleDecryptedBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isHidden = decryptedBody.classList.toggle("hidden");
+        toggleDecryptedBtn.textContent = isHidden
+            ? "Show message"
+            : "Hide message";
+    });
+
+    decryptedHeader.append(decryptedLabel, toggleDecryptedBtn);
+    decryptedBox.append(decryptedHeader, decryptedBody);
 
     replyButton.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -1165,6 +1172,7 @@ function renderEncryptedMessage(row, parsedEnvelope = null) {
         statusBadgeEl: statusBadge,
         decryptedBoxEl: decryptedBox,
         decryptedBodyEl: decryptedBody,
+        toggleDecryptedBtnEl: toggleDecryptedBtn,
         quoteTitleEl: quoteTitle,
         quoteBodyEl: quoteBody,
         reactionsEl
